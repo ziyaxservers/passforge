@@ -54,7 +54,14 @@ int Gen(string[] a)
 
 int Check(string[] a)
 {
-    string? pw = a.Length > 0 && !a[0].StartsWith('-') ? a[0] : null;
+    int minScore = 60;
+    string? pw = null;
+    for (int i = 0; i < a.Length; i++)
+    {
+        if (a[i] is "--min-score") minScore = int.Parse(a[++i]);
+        else if (!a[i].StartsWith('-') && pw is null) pw = a[i];
+        else { Console.Error.WriteLine($"[!] unknown option {a[i]}"); return 2; }
+    }
     pw ??= ReadHidden("password: ");
     var r = Strength.Evaluate(pw);
     int filled = r.Score / 5;
@@ -68,7 +75,7 @@ int Check(string[] a)
         Console.WriteLine("notes    :");
         foreach (var n in r.Notes) Console.WriteLine($"  - {n}");
     }
-    return r.Score >= 60 ? 0 : 1;
+    return r.Score >= minScore ? 0 : 1;
 }
 
 static string ReadHidden(string prompt)
@@ -91,7 +98,9 @@ void Usage() => Console.WriteLine(
 
 Usage:
   passforge gen   [options]     generate password(s)
-  passforge check [password]    audit a password's strength (prompts if omitted)
+  passforge check [password] [--min-score <n>]
+                                audit a password's strength (prompts if omitted;
+                                exits non-zero below --min-score, default 60)
 
 gen options:
   -l, --length <n>        length for random passwords (default 16)

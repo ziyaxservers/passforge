@@ -16,7 +16,7 @@ public static class Strength
     };
     private static readonly string[] KeyboardRows = { "qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890" };
 
-    private static int CharsetSize(string pw)
+    public static int CharsetSize(string pw)
     {
         int size = 0;
         if (pw.Any(char.IsLower)) size += 26;
